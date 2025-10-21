@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalPulse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fff;
+            color: #000;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        header {
+            margin-bottom: 80px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .status::before {
+            content: "●";
+            color: #22c55e;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        select {
+            width: 100%;
+            padding: 16px 0;
+            font-size: 16px;
+            border: none;
+            border-bottom: 1px solid #e5e5e5;
+            background: transparent;
+            cursor: pointer;
+            margin-bottom: 60px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23666' stroke-width='2'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right center;
+        }
+
+        select:focus {
+            outline: none;
+            border-bottom-color: #000;
+        }
+
+        .welcome {
+            margin-bottom: 100px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -1.5px;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 60px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin: 60px 0;
+        }
+
+        .stat {
+            border-top: 1px solid #000;
+            padding-top: 12px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .cta {
+            font-size: 16px;
+            color: #666;
+            margin-top: 60px;
+        }
+
+        .news-feed {
+            display: none;
+        }
+
+        .news-feed.active {
+            display: block;
+        }
+
+        .feed-header {
+            margin-bottom: 60px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #000;
+        }
+
+        .feed-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .feed-meta {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .contribute-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background: #000;
+            color: #fff;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+
+        .contribute-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .contribute-btn:active {
+            transform: scale(0.95);
+        }
+
+        .article {
+            margin-bottom: 60px;
+            padding-bottom: 60px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .article:last-child {
+            border-bottom: none;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .article-badge {
+            font-weight: 600;
+        }
+
+        .badge-breaking {
+            color: #ef4444;
+        }
+
+        .badge-ai {
+            color: #3b82f6;
+        }
+
+        .badge-verified {
+            color: #22c55e;
+        }
+
+        .article-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+        }
+
+        .article-title:hover {
+            opacity: 0.6;
+            cursor: pointer;
+        }
+
+        .article-content {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .article-contributor {
+            font-size: 14px;
+            color: #22c55e;
+            margin-bottom: 16px;
+        }
+
+        .article-footer {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .article-action {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .article-action:hover {
+            color: #000;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 500px;
+            width: 90%;
+            padding: 0 20px;
+        }
+
+        .modal-header {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 16px 0;
+            border: none;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 16px;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-bottom-color: #000;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: 1px solid #000;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #000;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.8;
+        }
+
+        .btn-secondary:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 40px 20px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .article-title {
+                font-size: 24px;
+            }
+
+            .contribute-btn {
+                bottom: 24px;
+                right: 24px;
+                width: 56px;
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">LocalPulse</div>
+            <div class="status">Live</div>
+        </header>
+
+        <select id="neighborhoodSelect" onchange="changeNeighborhood()">
+            <option value="">Choose your neighborhood</option>
+            <option value="capitol-hill">Capitol Hill, Seattle</option>
+            <option value="brooklyn-heights">Brooklyn Heights, NYC</option>
+            <option value="mission-district">Mission District, SF</option>
+            <option value="lincoln-park">Lincoln Park, Chicago</option>
+        </select>
+
+        <div id="welcomeScreen" class="welcome">
+            <h1>Your neighborhood needs a newsroom. Here it is.</h1>
+            <p class="subtitle">AI monitors everything local—meetings, permits, reports—while real people verify and break stories. No corporate filter. Just what's happening right now.</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">2,500+</div>
+                    <div class="stat-label">News deserts filled</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">50M</div>
+                    <div class="stat-label">Americans served</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Local contributors</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Coverage running</div>
+                </div>
+            </div>
+
+            <p class="cta">Select your neighborhood above to see what's happening now.</p>
+        </div>
+
+        <div id="newsFeed" class="news-feed">
+            <div class="feed-header">
+                <h2 class="feed-title" id="feedTitle"></h2>
+                <div class="feed-meta" id="feedMeta"></div>
+            </div>
+
+            <div id="articlesContainer"></div>
+        </div>
+    </div>
+
+    <button class="contribute-btn" onclick="openContributeModal()" title="Submit a story">+</button>
+
+    <div id="contributeModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-header">What's happening?</h2>
+            <form onsubmit="submitContribution(event)">
+                <div class="form-group">
+                    <label class="form-label">Headline</label>
+                    <input type="text" class="form-input" placeholder="New coffee shop opening tomorrow..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Story</label>
+                    <textarea class="form-textarea" placeholder="Share the details..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input">
+                        <option>Community Event</option>
+                        <option>Local Business</option>
+                        <option>Safety Update</option>
+                        <option>Development</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeContributeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Publish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const neighborhoodData = {
+            'capitol-hill': {
+                name: 'Capitol Hill, Seattle',
+                meta: '98102 · 15,420 neighbors · Updated 2 min ago',
+                articles: [
+                    {
+                        type: 'breaking',
+                        badge: 'Breaking',
+                        badgeClass: 'badge-breaking',
+                        time: '12m',
+                        title: 'Water main break on Broadway—expect major delays',
+                        content: 'Seattle Public Utilities responding to a water main break at Broadway and Pine. Traffic diverted, water service interrupted for businesses in the 1600-1700 blocks. Estimated repair: 4-6 hours.',
+                        engagement: { views: 342, comments: 18, shares: 45 }
+                    },
+                    {
+                        type: 'ai',
+                        badge: 'AI',
+                        badgeClass: 'badge-ai',
+                        time: '1h',
+                        title: 'City council approves new bike lane on 15th Avenue',
+                        content: 'Council voted 7-2 last night to install protected bike lanes on 15th Avenue between John and Denny. The $2.3M project removes 45 parking spaces but adds dedicated cycling infrastructure. Construction begins March 2025. Local business owners split on the decision.',
+                        engagement: { views: 1203, comments: 87, shares: 234 }
+                    },
+                    {
+                        type: 'verified',
+                        badge: 'Verified',
+                        badgeClass: 'badge-verified',
+                        time: '2h',
+                        title: 'New coffee shop "Beacon Brews" opens tomorrow on Pike',
+                        content: 'Beacon Brews opening tomorrow at 8am at 1423 Pike Street. Locally-owned, featuring beans from local roasters and pastries from Bakery Nouveau. First 50 customers get free coffee. WiFi and plenty of seating for remote workers.',
+                        contributor: 'Sarah Chen, Owner',
+                        engagement: { views: 892, comments: 34, shares: 156 }
+                    },
+                    {
+                        type: 'ai',
+                        badge: 'AI',
+                        badgeClass: 'badge-ai',
+                        time: '3h',
+                        title: 'Three residential break-ins near Volunteer Park this week',
+                        content: 'Seattle Police reports three burglaries between 14th-17th Avenues and Prospect-Highland since Monday. All occurred during daytime through rear doors or windows. SPD increased patrols. Residents encouraged to secure entry points and report suspicious activity.',
+                        engagement: { views: 2341, comments: 112, shares: 478 }
+                    },
+                    {
+                        type: 'verified',
+                        badge: 'Verified',
+                        badgeClass: 'badge-verified',
+                        time: '4h',
+                        title: 'Lost golden retriever "Max" near Cal Anderson Park',
+                        content: 'Golden retriever went missing this morning around 9am near Cal Anderson. 3 years old, blue collar with tags. Very friendly but might be scared. Don\'t chase—call 206-555-0123. Reward for safe return.',
+                        contributor: 'Mike Thompson, Resident',
+                        engagement: { views: 567, comments: 23, shares: 189 }
+                    }
+                ]
+            },
+            'brooklyn-heights': {
+                name: 'Brooklyn Heights, NYC',
+                meta: '11201 · 22,887 neighbors · Updated 4 min ago',
+                articles: [
+                    {
+                        type: 'ai',
+                        badge: 'AI',
+                        badgeClass: 'badge-ai',
+                        time: '30m',
+                        title: 'Weekend subway changes affecting 2/3 lines',
+                        content: 'MTA track maintenance: 2 and 3 trains on reduced schedule between Borough Hall and Atlantic Avenue, 11pm Friday through 5am Monday. Shuttle buses supplement service. Expect 15-20 minute delays.',
+                        engagement: { views: 1893, comments: 76, shares: 312 }
+                    },
+                    {
+                        type: 'verified',
+                        badge: 'Verified',
+                        badgeClass: 'badge-verified',
+                        time: '2h',
+                        title: 'Brooklyn Bridge Park summer concert series announced',
+                        content: 'Free concerts every Thursday evening in July and August at Pier 1. Lineup includes local jazz, indie, and world music artists. Food trucks on site. Bring blankets and chairs.',
+                        contributor: 'Diana Martinez, Community Board',
+                        engagement: { views: 2456, comments: 134, shares: 567 }
+                    }
+                ]
+            },
+            'mission-district': {
+                name: 'Mission District, SF',
+                meta: '94110 · 45,039 neighbors · Updated 1 min ago',
+                articles: [
+                    {
+                        type: 'ai',
+                        badge: 'AI',
+                        badgeClass: 'badge-ai',
+                        time: '45m',
+                        title: 'Planning commission approves 120-unit housing development',
+                        content: 'SF Planning Commission voted yesterday for a 120-unit affordable housing complex at 20th and Mission. Development includes 30% extremely low-income units and ground-floor retail. Construction expected Q3 2025 despite local opposition over parking and density.',
+                        engagement: { views: 3421, comments: 287, shares: 445 }
+                    },
+                    {
+                        type: 'verified',
+                        badge: 'Verified',
+                        badgeClass: 'badge-verified',
+                        time: '3h',
+                        title: 'El Farolito celebrating 40 years with free tacos',
+                        content: 'Mission institution El Farolito turns 40. This Saturday noon-2pm at 24th Street: free tacos (limit 2 per person). Live mariachi starts at 1pm.',
+                        contributor: 'Carlos Ramirez, Food Writer',
+                        engagement: { views: 4532, comments: 234, shares: 891 }
+                    }
+                ]
+            },
+            'lincoln-park': {
+                name: 'Lincoln Park, Chicago',
+                meta: '60614 · 64,320 neighbors · Updated 3 min ago',
+                articles: [
+                    {
+                        type: 'breaking',
+                        badge: 'Breaking',
+                        badgeClass: 'badge-breaking',
+                        time: '18m',
+                        title: 'DePaul announces $150M campus expansion',
+                        content: 'DePaul University announced major Lincoln Park campus expansion: new student housing for 500 students and technology innovation center. Project breaks ground next summer on Sheffield Avenue.',
+                        engagement: { views: 892, comments: 67, shares: 234 }
+                    },
+                    {
+                        type: 'ai',
+                        badge: 'AI',
+                        badgeClass: 'badge-ai',
+                        time: '2h',
+                        title: 'Lincoln Park Zoo welcomes baby gorilla',
+                        content: 'Western lowland gorilla born yesterday morning. Mother and baby doing well, will be on exhibit soon. First gorilla birth at the zoo in 5 years. Zoo running naming contest on social media.',
+                        engagement: { views: 5672, comments: 445, shares: 1203 }
+                    }
+                ]
+            }
+        };
+
+        function changeNeighborhood() {
+            const select = document.getElementById('neighborhoodSelect');
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const newsFeed = document.getElementById('newsFeed');
+            
+            if (select.value) {
+                const data = neighborhoodData[select.value];
+                
+                welcomeScreen.style.display = 'none';
+                newsFeed.classList.add('active');
+                
+                document.getElementById('feedTitle').textContent = data.name;
+                document.getElementById('feedMeta').textContent = data.meta;
+                
+                const articlesContainer = document.getElementById('articlesContainer');
+                articlesContainer.innerHTML = '';
+                data.articles.forEach(article => {
+                    articlesContainer.innerHTML += createArticleCard(article);
+                });
+            } else {
+                welcomeScreen.style.display = 'block';
+                newsFeed.classList.remove('active');
+            }
+        }
+
+        function createArticleCard(article) {
+            const contributorTag = article.contributor ? 
+                `<div class="article-contributor">${article.contributor}</div>` : '';
+            
+            return `
+                <article class="article">
+                    <div class="article-meta">
+                        <span class="article-badge ${article.badgeClass}">${article.badge}</span>
+                        <span class="article-time">${article.time}</span>
+                    </div>
+                    <h3 class="article-title">${article.title}</h3>
+                    <p class="article-content">${article.content}</p>
+                    ${contributorTag}
+                    <div class="article-footer">
+                        <span class="article-action">${article.engagement.views} views</span>
+                        <span class="article-action">${article.engagement.comments} comments</span>
+                        <span class="article-action">${article.engagement.shares} shares</span>
+                    </div>
+                </article>
+            `;
+        }
+
+        function openContributeModal() {
+            const select = document.getElementById('neighborhoodSelect');
+            if (!select.value) {
+                alert('Please select a neighborhood first');
+                return;
+            }
+            document.getElementById('contributeModal').classList.add('active');
+        }
+
+        function closeContributeModal() {
+            document.getElementById('contributeModal').classList.remove('active');
+        }
+
+        function submitContribution(event) {
+            event.preventDefault();
+            
+            const articlesContainer = document.getElementById('articlesContainer');
+            const newArticle = {
+                type: 'verified',
+                badge: 'Verified',
+                badgeClass: 'badge-verified',
+                time: 'Now',
+                title: event.target[0].value,
+                content: event.target[1].value,
+                contributor: 'You',
+                engagement: { views: 1, comments: 0, shares: 0 }
+            };
+            
+            articlesContainer.innerHTML = createArticleCard(newArticle) + articlesContainer.innerHTML;
+            
+            closeContributeModal();
+            event.target.reset();
+            
+            alert('Story published');
+        }
+
+        document.getElementById('contributeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeContributeModal();
+            }
+        });
+    </script>
+</body>
+</html>
